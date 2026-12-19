@@ -1,0 +1,17 @@
+[package]
+name = "shm-sandbox-wire"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-copy shared-memory SPSC ring buffer IPC protocol for AI agent sandboxes"
+license = "MIT"
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pyo3 = "0.22"
