@@ -266,10 +266,17 @@ class ShmRing:
                     f"crc32 mismatch: expected {hdr.crc32:#x}, got {actual_crc:#x}"
                 )
 
+            try:
+                msg_type = MsgType(hdr.msg_type)
+            except ValueError as exc:
+                raise FrameCorruptedError(f"unknown msg_type: {hdr.msg_type}") from exc
+            if msg_type == MsgType.WRAP:
+                raise FrameCorruptedError("WRAP msg_type cannot use FRAME_MAGIC")
+
             r = (r + slot) & _U64_MASK
             write_u64(self._view, CTRL_READ_POS_OFFSET, r)
             return WireFrame(
-                msg_type=MsgType(hdr.msg_type),
+                msg_type=msg_type,
                 payload=payload,
                 request_id=hdr.request_id,
                 flags=hdr.flags,

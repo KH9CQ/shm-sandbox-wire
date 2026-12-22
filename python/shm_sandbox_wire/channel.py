@@ -25,10 +25,16 @@ class SandboxChannel:
         """Create a paired `(host_channel, sandbox_channel)` over OS shared memory."""
         h2s = ShmRing.create(capacity)
         s2h = ShmRing.create(capacity)
+        host_rx: Optional[ShmRing] = None
+        sandbox_rx: Optional[ShmRing] = None
         try:
             host_rx = ShmRing.attach(s2h.name or "")
             sandbox_rx = ShmRing.attach(h2s.name or "")
         except Exception:
+            if host_rx is not None:
+                host_rx.close()
+            if sandbox_rx is not None:
+                sandbox_rx.close()
             h2s.close()
             s2h.close()
             raise
