@@ -1,5 +1,15 @@
 """shm-sandbox-wire: Zero-copy shared-memory SPSC IPC protocol for agent sandboxes."""
 
+from shm_sandbox_wire.channel import SandboxChannel
+from shm_sandbox_wire.codec import (
+    ToolCall,
+    ToolOp,
+    ToolResult,
+    decode_tool_call,
+    decode_tool_result,
+    encode_tool_call,
+    encode_tool_result,
+)
 from shm_sandbox_wire.errors import (
     FrameCorruptedError,
     FrameTooLargeError,
@@ -20,6 +30,7 @@ from shm_sandbox_wire.protocol import (
     WireFrame,
     compute_crc32,
 )
+from shm_sandbox_wire.ring import ShmRing
 
 __version__ = "0.1.0"
 
@@ -35,6 +46,15 @@ __all__ = [
     "__version__",
     "HAS_RUST_CORE",
     "ShmRingCore",
+    "ShmRing",
+    "SandboxChannel",
+    "ToolOp",
+    "ToolCall",
+    "ToolResult",
+    "encode_tool_call",
+    "decode_tool_call",
+    "encode_tool_result",
+    "decode_tool_result",
     "CONTROL_BLOCK_SIZE",
     "FRAME_ALIGNMENT",
     "FRAME_HEADER_SIZE",
