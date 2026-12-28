@@ -8,7 +8,10 @@ version = "0.1.0"
 description = "Zero-copy shared-memory SPSC ring IPC protocol for host-sandbox agent runtimes"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
+authors = [
+    { name = "KH9CQ" }
+]
 keywords = [
     "ipc",
     "shared-memory",
@@ -19,6 +22,10 @@ keywords = [
     "pyo3",
 ]
 dependencies = []
+
+[project.urls]
+Source = "https://github.com/KH9CQ/shm-sandbox-wire"
+Bug_Tracker = "https://github.com/KH9CQ/shm-sandbox-wire/issues"
 
 [project.optional-dependencies]
 dev = [

@@ -3,7 +3,9 @@ name = "shm-sandbox-wire"
 version = "0.1.0"
 edition = "2021"
 description = "Zero-copy shared-memory SPSC ring buffer IPC protocol for AI agent sandboxes"
+authors = ["KH9CQ"]
 license = "MIT"
+repository = "https://github.com/KH9CQ/shm-sandbox-wire"
 
 [lib]
 name = "_core"
