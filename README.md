@@ -112,6 +112,13 @@ At 256 B, pure-Python struct packing and framing overhead slightly exceeds C-acc
 - The PyO3 `ShmRingCore` currently owns its in-process backing `Vec<u8>`; cross-process `mmap` / `shm_open` binding lives in the Python `multiprocessing.shared_memory` layer.
 - Blocking waits use bounded sleep polling rather than futex / `eventfd` wakeup.
 
+## Operational Notes
+
+- **Docker `/dev/shm` sizing**: default container `/dev/shm` is often 64 MiB. When running many concurrent sandboxes, pass `--shm-size=256m` (or mount a sized `tmpfs`) or segment creation fails with `OSError: [Errno 28] No space left on device`.
+- **Stale segments after `SIGKILL`**: Python's `unlink()` only runs on normal `close()` / context-manager exit. On Linux, sweep orphaned segments under `/dev/shm/psm_*` from your orchestrator reaper when a worker dies uncleanly.
+- **Windows handle teardown**: always close rings via `with` or `.close()` so the underlying `memoryview` is released before `SharedMemory.close()`, avoiding `BufferError: cannot close exported pointers exist`.
+- **Standalone demo**: run `PYTHONPATH=python python examples/echo_sandbox.py` for a quick loopback RTT check over OS shared memory.
+
 ## License
 
 MIT
