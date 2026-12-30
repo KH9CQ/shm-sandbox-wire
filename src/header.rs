@@ -7,6 +7,7 @@ pub const PROTOCOL_VERSION: u16 = 1;
 pub const FRAME_ALIGNMENT: u16 = 8;
 pub const CACHE_LINE_SIZE: usize = 64;
 pub const CONTROL_BLOCK_SIZE: usize = 192;
+pub const CTRL_GENERATION_OFFSET: usize = 24;
 
 pub const FRAME_MAGIC: u32 = 0x5348_4D46; // "FMHS" little-endian
 pub const WRAP_MAGIC: u32 = 0x5752_4150;  // "PARW" little-endian

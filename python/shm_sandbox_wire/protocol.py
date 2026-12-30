@@ -1,7 +1,7 @@
 """Wire format specification for shm-sandbox-wire SPSC ring frames.
 
 Control Block Layout (192 bytes, 3 x 64-byte cache lines):
-  Line 0 [  0.. 64]: magic(8) | version(u16) | align(u16) | flags(u32) | capacity(u64) | pad(40)
+  Line 0 [  0.. 64]: magic(8) | version(u16) | align(u16) | flags(u32) | capacity(u64) | generation(u64) | pad(32)
   Line 1 [ 64..128]: write_pos(u64) | pad(56)
   Line 2 [128..192]: read_pos(u64)  | pad(56)
 
@@ -26,6 +26,7 @@ CTRL_VERSION_OFFSET = 8
 CTRL_ALIGN_OFFSET = 10
 CTRL_FLAGS_OFFSET = 12
 CTRL_CAPACITY_OFFSET = 16
+CTRL_GENERATION_OFFSET = 24
 CTRL_WRITE_POS_OFFSET = 64
 CTRL_READ_POS_OFFSET = 128
 CONTROL_BLOCK_SIZE = 192

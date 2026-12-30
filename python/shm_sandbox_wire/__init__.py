@@ -21,6 +21,7 @@ from shm_sandbox_wire.errors import (
 )
 from shm_sandbox_wire.protocol import (
     CONTROL_BLOCK_SIZE,
+    CTRL_GENERATION_OFFSET,
     FRAME_ALIGNMENT,
     FRAME_HEADER_SIZE,
     PROTOCOL_VERSION,
@@ -56,6 +57,7 @@ __all__ = [
     "encode_tool_result",
     "decode_tool_result",
     "CONTROL_BLOCK_SIZE",
+    "CTRL_GENERATION_OFFSET",
     "FRAME_ALIGNMENT",
     "FRAME_HEADER_SIZE",
     "PROTOCOL_VERSION",

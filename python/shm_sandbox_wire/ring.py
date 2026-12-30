@@ -16,6 +16,7 @@ from shm_sandbox_wire.errors import (
 from shm_sandbox_wire.protocol import (
     CONTROL_BLOCK_SIZE,
     CONTROL_MAGIC,
+    CTRL_GENERATION_OFFSET,
     CTRL_READ_POS_OFFSET,
     CTRL_WRITE_POS_OFFSET,
     DEFAULT_MAX_PAYLOAD,
@@ -69,9 +70,12 @@ class ShmRing:
         capacity: int,
         *,
         name: Optional[str] = None,
+        generation: int = 0,
         max_payload: int = DEFAULT_MAX_PAYLOAD,
     ) -> "ShmRing":
         """Create and initialize a new OS shared-memory ring segment."""
+        if generation < 0 or generation > _U64_MASK:
+            raise ValueError(f"generation must fit in u64, got {generation}")
         meta = pack_control_meta(capacity)
         total_size = CONTROL_BLOCK_SIZE + capacity
         shm = SharedMemory(name=name, create=True, size=total_size)
@@ -82,6 +86,7 @@ class ShmRing:
             raise RuntimeError("SharedMemory returned no writable buffer")
         buf[0 : len(meta)] = meta
         buf[len(meta) : CONTROL_BLOCK_SIZE] = b"\x00" * (CONTROL_BLOCK_SIZE - len(meta))
+        write_u64(buf, CTRL_GENERATION_OFFSET, generation)
         write_u64(buf, CTRL_WRITE_POS_OFFSET, 0)
         write_u64(buf, CTRL_READ_POS_OFFSET, 0)
         return cls(buf, capacity, shm=shm, owner=True, max_payload=max_payload)
@@ -91,6 +96,7 @@ class ShmRing:
         cls,
         name: str,
         *,
+        expected_generation: Optional[int] = None,
         max_payload: int = DEFAULT_MAX_PAYLOAD,
     ) -> "ShmRing":
         """Attach to an existing OS shared-memory ring and validate its ABI header."""
@@ -108,6 +114,13 @@ class ShmRing:
         if not is_power_of_two(capacity) or len(buf) < CONTROL_BLOCK_SIZE + capacity:
             shm.close()
             raise ProtocolMismatchError(f"invalid ring capacity {capacity} for segment size {len(buf)}")
+        if expected_generation is not None:
+            actual_gen = unpack_u64(buf, CTRL_GENERATION_OFFSET)
+            if actual_gen != expected_generation:
+                shm.close()
+                raise ProtocolMismatchError(
+                    f"generation mismatch: expected {expected_generation}, got {actual_gen}"
+                )
         return cls(buf, capacity, shm=shm, owner=False, max_payload=max_payload)
 
     @classmethod
@@ -130,6 +143,18 @@ class ShmRing:
     @property
     def closed(self) -> bool:
         return self._closed
+
+    @property
+    def generation(self) -> int:
+        self._ensure_open()
+        return unpack_u64(self._view, CTRL_GENERATION_OFFSET)
+
+    def bump_generation(self) -> int:
+        """Advance the session generation epoch to invalidate stale sandbox peers."""
+        self._ensure_open()
+        next_gen = (unpack_u64(self._view, CTRL_GENERATION_OFFSET) + 1) & _U64_MASK
+        write_u64(self._view, CTRL_GENERATION_OFFSET, next_gen)
+        return next_gen
 
     def _ensure_open(self) -> None:
         if self._closed:
