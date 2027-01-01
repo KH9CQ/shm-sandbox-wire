@@ -316,8 +316,13 @@ class ShmRing:
         flags: int = int(FrameFlags.NONE),
         timeout: float = 1.0,
         poll_interval: float = 0.0005,
+        spin_iters: int = 200,
     ) -> None:
+        if spin_iters < 0:
+            raise ValueError(f"spin_iters must be non-negative, got {spin_iters}")
         deadline = time.monotonic() + timeout
+        attempts = 0
+        sleep_step = min(poll_interval, 0.00005)
         while True:
             try:
                 self.try_push(msg_type, payload, request_id=request_id, flags=flags)
@@ -325,17 +330,37 @@ class ShmRing:
             except RingFullError:
                 if time.monotonic() >= deadline:
                     raise
-                time.sleep(poll_interval)
+                if attempts < spin_iters:
+                    attempts += 1
+                    continue
+                time.sleep(sleep_step)
+                if sleep_step < poll_interval:
+                    sleep_step = min(poll_interval, sleep_step * 2.0)
 
-    def pop_blocking(self, *, timeout: float = 1.0, poll_interval: float = 0.0005) -> WireFrame:
+    def pop_blocking(
+        self,
+        *,
+        timeout: float = 1.0,
+        poll_interval: float = 0.0005,
+        spin_iters: int = 200,
+    ) -> WireFrame:
+        if spin_iters < 0:
+            raise ValueError(f"spin_iters must be non-negative, got {spin_iters}")
         deadline = time.monotonic() + timeout
+        attempts = 0
+        sleep_step = min(poll_interval, 0.00005)
         while True:
             try:
                 return self.try_pop()
             except RingEmptyError:
                 if time.monotonic() >= deadline:
                     raise
-                time.sleep(poll_interval)
+                if attempts < spin_iters:
+                    attempts += 1
+                    continue
+                time.sleep(sleep_step)
+                if sleep_step < poll_interval:
+                    sleep_step = min(poll_interval, sleep_step * 2.0)
 
     def close(self) -> None:
         if self._closed:
